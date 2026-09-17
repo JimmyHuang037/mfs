@@ -10,7 +10,7 @@ const CLASSIF_COLORS: Record<string, string> = {
 };
 
 export class TeacherScoresPage {
-  constructor(private page: Page) {}
+  constructor(private page: Page, private studentId?: string) {}
 
   get header() {
     return this.page.locator('.header h2');
@@ -27,7 +27,8 @@ export class TeacherScoresPage {
   }
 
   get scoreRows() {
-    return this.scoreTable.locator('tr[mat-row]');
+    const rows = this.scoreTable.locator('tr[mat-row]');
+    return this.studentId ? rows.filter({ hasText: this.studentId }) : rows;
   }
 
   get emptyMsg() {
@@ -88,6 +89,7 @@ export class TeacherScoresPage {
   /** 删除指定行的成绩（默认第 1 行） */
   async deleteScore(rowIndex = 0) {
     const row = this.scoreRows.nth(rowIndex);
+    this.page.once('dialog', dialog => dialog.accept());
     await row.locator('button:has-text("删除")').click();
   }
 
@@ -96,7 +98,7 @@ export class TeacherScoresPage {
    * index 列顺序: studentId, name, subject, type, score, actions → score 是第 5 列（0-based）
    */
   async inlineEditScore(rowIndex: number, newScore: number) {
-    const scoreCell = this.scoreRows.nth(rowIndex).locator('mat-cell').nth(4);
+    const scoreCell = this.scoreRows.nth(rowIndex).locator('td[mat-cell]').nth(4);
     await scoreCell.dblclick();
     await this.page.waitForTimeout(300);
     const input = scoreCell.locator('input.score-input, input.inline-edit');
@@ -106,7 +108,7 @@ export class TeacherScoresPage {
 
   /** 行内编辑科目 */
   async inlineEditSubject(rowIndex: number, newSubject: string) {
-    const subjectCell = this.scoreRows.nth(rowIndex).locator('mat-cell').nth(2);
+    const subjectCell = this.scoreRows.nth(rowIndex).locator('td[mat-cell]').nth(2);
     await subjectCell.dblclick();
     await this.page.waitForTimeout(300);
     const input = subjectCell.locator('input.inline-edit');
@@ -115,7 +117,7 @@ export class TeacherScoresPage {
   }
 
   /** 上传 xlsx 文件并点击导入 */
-  async uploadXlsx(filePath: string) {
+  async uploadXlsx(filePath: string | { name: string; mimeType: string; buffer: Buffer }) {
     await this.fileInput.setInputFiles(filePath);
     await this.importCard.locator('button:has-text("上传导入")').click();
   }

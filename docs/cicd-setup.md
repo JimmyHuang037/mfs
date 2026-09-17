@@ -12,7 +12,7 @@
                     ├─ 1. Checkout 代码 (SSH clone)
                     ├─ 2. E2E 测试 (Playwright, 镜像不存在则跳过)
                     ├─ 3. Docker 构建 (api + web 镜像)
-                    ├─ 4. DB 迁移 (db/migrations/*.sql, 无则跳过)
+                    ├─ 4. DB 迁移 (student-db/migrations/*.sql, 无则跳过)
                     └─ 5. SSH 部署到 jimmyuser2 (docker save/load + compose up)
 ```
 
@@ -36,7 +36,7 @@
 | `jenkins/Dockerfile` | 自定义 Jenkins 镜像（Docker CLI + Compose + 阿里云镜像加速 + docker 组 GID 109） |
 | `jenkins/docker-compose.yml` | Jenkins 容器编排（host 网络模式，httpPort=8888，挂载 docker.sock） |
 | `scripts/deploy-prod.sh` | 手动部署脚本（支持 `--skip-tests` / `--skip-build`） |
-| `db/migrations/` | 数据库迁移 SQL 文件目录（流水线自动执行） |
+| `student-db/migrations/` | 数据库迁移 SQL 文件目录（流水线自动执行） |
 | `e2e/playwright.config.ts` | 已修改：支持 `BASE_URL` 环境变量 |
 
 ## Jenkins 访问信息
@@ -72,7 +72,7 @@
 使用 `docker-compose.prod.yml` 构建 `mfs-prod-api` 和 `mfs-prod-web` 镜像。
 
 ### Stage 4: DB Migration
-扫描 `db/migrations/*.sql`，如有文件则 SCP 到 jimmyuser2 并通过 `docker exec` 执行。
+扫描 `student-db/migrations/*.sql`，如有文件则 SCP 到 jimmyuser2 并通过 `docker exec` 执行。
 MySQL 密码从 jimmyuser2 的 `~/mfs-prod/.env` 读取，不硬编码。
 
 ### Stage 5: Deploy to Production

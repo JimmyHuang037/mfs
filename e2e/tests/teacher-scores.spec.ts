@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
-import path from 'path';
-import { LoginPage } from './pages/login.page';
+import * as XLSX from 'xlsx';
+import { NEW_STUDENT } from './helpers/test-data';
 import { TeacherScoresPage } from './pages/teacher-scores.page';
 
 const TEACHER_CREDENTIALS = { username: 'zhangjg', password: '123456' };
-const TEST_XLSX = path.resolve(__dirname, './helpers/test-import.xlsx');
+let temporaryStudentId: string | undefined;
 
 async function loginAsTeacher(page: any) {
   await page.goto('/login');
@@ -17,9 +17,30 @@ async function loginAsTeacher(page: any) {
 
 test.describe('老师端成绩管理', () => {
 
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ page, request }, testInfo) => {
+    temporaryStudentId = undefined;
+    if (/添加成绩|删除成绩|行内编辑|xlsx导入/.test(testInfo.title)) {
+      temporaryStudentId = `${NEW_STUDENT.id}${Date.now()}${testInfo.workerIndex}`;
+      const created = await request.post('/api/students', { data: {
+        student_id: temporaryStudentId, name: NEW_STUDENT.name,
+        password: NEW_STUDENT.password, class_id: 1,
+      } });
+      expect(created.status()).toBe(201);
+      if (/删除成绩|行内编辑/.test(testInfo.title)) {
+        expect((await request.post('/api/scores', { data: {
+          student_id: temporaryStudentId, subject: '语文', type: 'monthly1', score: 80,
+        } })).status()).toBe(201);
+      }
+    }
     console.log('[E2E] 登录老师账号');
     await loginAsTeacher(page);
+    await expect(new TeacherScoresPage(page).scoreRows.first()).toBeVisible();
+  });
+
+  test.afterEach(async ({ request }) => {
+    if (temporaryStudentId) {
+      expect((await request.delete(`/api/students/${temporaryStudentId}`)).ok()).toBeTruthy();
+    }
   });
 
   // ── 基本结构 ──────────────────────────────────────────
@@ -46,13 +67,13 @@ test.describe('老师端成绩管理', () => {
   // ── Tab 1: CRUD 操作 ─────────────────────────────────
 
   test('成绩管理 - 添加成绩 - 表格出现新记录', async ({ page }) => {
-    const teacherPage = new TeacherScoresPage(page);
+    const teacherPage = new TeacherScoresPage(page, temporaryStudentId);
     // 等表格加载完成
     await expect(teacherPage.scoreTable).toBeVisible({ timeout: 10000 });
     await page.waitForTimeout(1000);
     const beforeCount = await teacherPage.scoreRows.count();
     console.log(`[E2E] 添加前行数=${beforeCount}`);
-    await teacherPage.fillAddScore('S0101', '语文', '月考1', 85.5);
+    await teacherPage.fillAddScore(temporaryStudentId!, '语文', '月考1', 85.5);
     await teacherPage.clickAddButton();
     // 等待表格行数增加
     await expect(teacherPage.scoreRows).toHaveCount(beforeCount + 1, { timeout: 15000 });
@@ -60,10 +81,10 @@ test.describe('老师端成绩管理', () => {
   });
 
   test('成绩管理 - 删除成绩 - 表格移除记录', async ({ page }) => {
-    const teacherPage = new TeacherScoresPage(page);
+    const teacherPage = new TeacherScoresPage(page, temporaryStudentId);
     // 先确保有数据可删
     const rowCount = await teacherPage.scoreRows.count();
-    test.skip(rowCount === 0, '当前班级无成绩数据，跳过删除测试');
+    expect(rowCount).toBeGreaterThan(0);
     await teacherPage.deleteScore(0);
     await page.waitForTimeout(500);
     const newCount = await teacherPage.scoreRows.count();
@@ -71,24 +92,33 @@ test.describe('老师端成绩管理', () => {
   });
 
   test('成绩管理 - 行内编辑分数 - 单元格值更新', async ({ page }) => {
-    const teacherPage = new TeacherScoresPage(page);
+    const teacherPage = new TeacherScoresPage(page, temporaryStudentId);
     const rowCount = await teacherPage.scoreRows.count();
-    test.skip(rowCount === 0, '无成绩数据，跳过行内编辑测试');
+    expect(rowCount).toBeGreaterThan(0);
     // 修改第一行分数为 90.0
     await teacherPage.inlineEditScore(0, 90.0);
     await page.waitForTimeout(500);
     // 验证更新后的值
-    const scoreCell = teacherPage.scoreRows.first().locator('mat-cell').nth(4);
-    await expect(scoreCell).toContainText('90');
+    const scoreCell = teacherPage.scoreRows.first().locator('td[mat-cell]').nth(4);
+    await expect(scoreCell.locator('input')).toHaveValue('90');
   });
 
   test('成绩管理 - xlsx导入 - 显示成功/失败条数报告', async ({ page }) => {
     const teacherPage = new TeacherScoresPage(page);
-    await teacherPage.uploadXlsx(TEST_XLSX);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+      ['学号', '科目', '类型', '分数'],
+      [temporaryStudentId, '语文', 'monthly1', 95],
+      [temporaryStudentId, '语文', 'monthly2', 88.5],
+      ['S9999', '语文', 'monthly1', 70],
+      [temporaryStudentId, '语文', 'midterm', 92],
+    ]), 'Sheet1');
+    await teacherPage.uploadXlsx({ name: 'test-import.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }) });
     const text = await teacherPage.getImportResultText();
     console.log(`[E2E] 导入结果: ${text}`);
-    // 结果应包含成功条数，例如 "成功: 2 条"（S0101 和 S0102 是有效学生）
-    expect(text.length).toBeGreaterThan(0);
+    // 临时学生的三条有效记录成功，不存在的学号失败。
+    expect(text).toContain('成功: 3 条');
+    expect(text).toContain('失败: 1 条');
   });
 
   // ── Tab 2: 班级统计 ──────────────────────────────────

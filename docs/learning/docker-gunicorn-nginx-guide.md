@@ -177,7 +177,7 @@ mfs-test-mysql   mysql:8.0        3307→3306    ← 测试数据库
 
 | | 共用 | 隔离 |
 |---|---|---|
-| 源代码 | ✅ 同一份 `./api`、`./web`、`./db` | — |
+| 源代码 | ✅ 同一份 `./student-api`、`./student-web`、`./student-db` | — |
 | 数据库数据 | — | ✅ 不同 volume（`mysql-dev-data` vs `mysql-test-data`） |
 | 端口 | — | ✅ 错开（3306/3307、5000/5001、4200/4201） |
 | 运行方式 | — | ✅ dev 用热重载，test 用编译+Gunicorn |
@@ -246,8 +246,8 @@ services:
     volumes:
       - mysql-test-data:/var/lib/mysql
                                   # ↑ 命名卷：数据持久化，容器删了数据还在
-      - ./db/students_db.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./db/seed_data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+      - ./student-db/students_db.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./student-db/seed_data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
                                   # ↑ 首次启动自动执行建表 + 种子数据
                                   # :ro = 只读，容器不能改你宿主机的文件
     healthcheck:
@@ -257,7 +257,7 @@ services:
       retries: 10                 # ↑ 最多等 50 秒让 MySQL 就绪
 
   api:
-    build: ./api                  # 用 api/Dockerfile 构建镜像
+    build: ./student-api                  # 用 student-api/Dockerfile 构建镜像
     container_name: mfs-test-api
     command: ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2",
               "--access-logfile", "-", "--error-logfile", "-", "run:app"]
@@ -279,7 +279,7 @@ services:
         condition: service_healthy    # ↑ 等 MySQL healthcheck 通过才启动 api
 
   web:
-    build: ./web                  # 用 web/Dockerfile（多阶段构建）
+    build: ./student-web                  # 用 student-web/Dockerfile（多阶段构建）
     container_name: mfs-test-web
     ports:
       - "4201:80"                 # 宿主机 4201 → 容器内 Nginx 的 80
@@ -290,7 +290,7 @@ volumes:
   mysql-test-data:                # 声明命名卷（和 dev 的 mysql-dev-data 隔离）
 ```
 
-### 4.2 `api/Dockerfile`（后端镜像）
+### 4.2 `student-api/Dockerfile`（后端镜像）
 
 ```dockerfile
 FROM python:3.12-slim             # 基础镜像：精简版 Python（~150MB）
@@ -316,7 +316,7 @@ CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", \
                                   # test 不覆盖，所以用这个 gunicorn
 ```
 
-### 4.3 `web/Dockerfile`（前端镜像 = 多阶段构建）
+### 4.3 `student-web/Dockerfile`（前端镜像 = 多阶段构建）
 
 ```dockerfile
 # ===== 第一阶段：编译 Angular =====
@@ -399,7 +399,7 @@ server {
 | 前端 | `ng serve --poll 1000`（实时编译） | Nginx 托管 `npm run build` 产物 |
 | 热重载 | ✅ 改代码立刻生效 | ❌ 需要重新 `docker compose build` |
 | Debug | `FLASK_DEBUG=1` | 无（关掉） |
-| Volume 挂载 | `./api:/app`（源码映射进去） | 不挂（代码打包在镜像里） |
+| Volume 挂载 | `./student-api:/app`（源码映射进去） | 不挂（代码打包在镜像里） |
 | 镜像来源 | web 直接用 `node:22-alpine` | web 用多阶段 build |
 
 ---
@@ -551,7 +551,7 @@ docker network inspect mfs-test_default
 └──────────────────┘              └────────────────────┘
          │                                  │
          └──── 共用同一份源代码 ─────────────┘
-              (./api  ./web  ./db)
+              (./student-api  ./student-web  ./student-db)
 ```
 
 > 记住：**Dev 是为了让你写得爽，Test 是为了让用户用得稳。**

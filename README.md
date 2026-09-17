@@ -6,24 +6,28 @@ Monorepo for student management system (MFS).
 
 ```
 mfs/
-├── api/          # Flask REST API backend
-├── web/          # Angular frontend
+├── student-api/          # Flask REST API backend
+├── student-web/          # Angular frontend
 ├── e2e/          # Playwright end-to-end tests
-└── db/           # Database scripts
+└── student-db/           # Database scripts
 ```
+
+## 当前 WSL2 / 虚拟机入口
+
+目录、启动命令、账号及验收证据见 [本地部署说明](docs/local-setup.md)。
 
 ## Quick Start
 
 ### 1. Database
 
 ```bash
-mysql -u root -p < db/students_db.sql
+mysql -u root -p < student-db/students_db.sql
 ```
 
 ### 2. API
 
 ```bash
-cd api
+cd student-api
 pip install -r requirements.txt
 python run.py
 ```
@@ -31,7 +35,7 @@ python run.py
 ### 3. Web
 
 ```bash
-cd web
+cd student-web
 npm install
 ng serve
 ```

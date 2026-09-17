@@ -6,9 +6,9 @@
 成绩波动模型：能力值 × 考试难度 + 个人噪声。
 18位老师（每科3人，每人教4班）。
 
-配合 db/students_db.sql 使用:
-  mysql -u root -p student_db < db/students_db.sql
-  python db/generate_data.py | mysql -u root -p student_db
+配合 student-db/students_db.sql 使用:
+  mysql -u root -p student_db < student-db/students_db.sql
+  python student-db/generate_data.py | mysql -u root -p student_db
 """
 
 import random

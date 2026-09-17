@@ -12,16 +12,17 @@ services:
       - "3307:3306"
     volumes:
       - mysql-test-data:/var/lib/mysql
-      - ./db/students_db.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./db/seed_data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+      - ./student-db/students_db.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./student-db/seed_data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysql -h 127.0.0.1 -uroot student_db -e "SELECT COUNT(*) FROM scores" >/dev/null']
       interval: 5s
       timeout: 3s
-      retries: 10
+      retries: 30
+      start_period: 30s
 
   api:
-    build: ./api
+    build: ./student-api
     container_name: mfs-test-api
     command: ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--access-logfile", "-", "--error-logfile", "-", "run:app"]
     environment:
@@ -36,7 +37,7 @@ services:
         condition: service_healthy
 
   web:
-    build: ./web
+    build: ./student-web
     container_name: mfs-test-web
     ports:
       - "4201:80"

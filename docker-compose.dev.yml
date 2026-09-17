@@ -12,16 +12,17 @@ services:
       - "3306:3306"
     volumes:
       - mysql-dev-data:/var/lib/mysql
-      - ./db/students_db.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./db/seed_data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+      - ./student-db/students_db.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./student-db/seed_data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysql -h 127.0.0.1 -uroot student_db -e "SELECT COUNT(*) FROM scores" >/dev/null']
       interval: 5s
       timeout: 3s
-      retries: 10
+      retries: 30
+      start_period: 30s
 
   api:
-    build: ./api
+    build: ./student-api
     container_name: mfs-dev-api
     command: ["python", "run.py"]
     environment:
@@ -33,7 +34,7 @@ services:
     ports:
       - "5000:5000"
     volumes:
-      - ./api:/app
+      - ./student-api:/app
       - /app/env
     depends_on:
       mysql:
@@ -43,11 +44,11 @@ services:
     image: node:22-alpine
     container_name: mfs-dev-web
     working_dir: /app
-    command: ["sh", "-c", "npm install --legacy-peer-deps && npx ng serve --host 0.0.0.0 --poll 1000 --proxy-config proxy.docker.conf.json"]
+    command: ["sh", "-c", "npm ci --legacy-peer-deps --no-audit --no-fund && npx ng serve --host 0.0.0.0 --poll 1000 --proxy-config proxy.docker.conf.json"]
     ports:
       - "4200:4200"
     volumes:
-      - ./web:/app
+      - ./student-web:/app
       - /app/node_modules
     depends_on:
       - api

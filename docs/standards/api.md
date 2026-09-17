@@ -1,11 +1,11 @@
 # Flask API 编码规范
 
-本文件定义 `api/` 目录下的编码标准，所有新增和修改的代码必须遵循这些规范。
+本文件定义 `student-api/` 目录下的编码标准，所有新增和修改的代码必须遵循这些规范。
 
 ## 项目结构
 
 ```
-api/
+student-api/
 ├── app/
 │   ├── <module>/          # 每个业务模块一个目录
 │   │   ├── __init__.py
@@ -191,3 +191,5 @@ current_app.logger.warning(f"[AUTH] login failed: student_id={student_id}, reaso
 | 日期 | 改了什么 | 为什么 |
 |------|---------|--------|
 | 2026-07-05 | 初始版本 | — |
+
+| 2026-09-16 | Excel 导入依赖须显式包含 openpyxl，并在干净镜像验证 | pandas 不自动安装 xlsx 引擎 |

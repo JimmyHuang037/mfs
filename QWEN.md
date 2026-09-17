@@ -6,10 +6,10 @@ A monorepo for a student information management system.
 
 ```
 mfs/
-├── api/          # Flask REST API backend (Python)
-├── web/          # Angular 20 frontend (TypeScript)
+├── student-api/          # Flask REST API backend (Python)
+├── student-web/          # Angular 20 frontend (TypeScript)
 ├── e2e/          # Playwright end-to-end tests
-└── db/           # MySQL database scripts
+└── student-db/           # MySQL database scripts
 ```
 
 ## Tech Stack
@@ -22,21 +22,21 @@ mfs/
 ## Commands
 
 ### API
-- Run: `cd api && python run.py` (port 5000)
-- Install deps: `cd api && pip install -r requirements.txt`
+- Run: `cd student-api && python run.py` (port 5000)
+- Install deps: `cd student-api && pip install -r requirements.txt`
 
 ### Web
-- Run: `cd web && ng serve` (port 4200)
-- Install deps: `cd web && npm install`
-- Build: `cd web && ng build`
-- Add component: `cd web && ng generate component <name>`
+- Run: `cd student-web && ng serve` (port 4200)
+- Install deps: `cd student-web && npm install`
+- Build: `cd student-web && ng build`
+- Add component: `cd student-web && ng generate component <name>`
 
 ### E2E
 - Run tests: `cd e2e && npx playwright test`
 - UI mode: `cd e2e && npx playwright test --ui`
 
 ### Database
-- Import: `mysql -u root -p < db/students_db.sql`
+- Import: `mysql -u root -p < student-db/students_db.sql`
 
 ## Git
 
@@ -46,7 +46,7 @@ mfs/
 
 ## Conventions
 
-- Use `api/` for backend changes, `web/` for frontend, `e2e/` for tests
+- Use `student-api/` for backend changes, `student-web/` for frontend, `e2e/` for tests
 - Commit messages in English or Chinese
 - .env file contains credentials, never commit it
 

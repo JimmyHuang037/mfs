@@ -9,7 +9,7 @@
 ```markdown
 ## 2026-07-05 — 修复登录 401 问题
 
-**改了什么**: `api/app/services/auth_service.py` 的密码比对逻辑
+**改了什么**: `student-api/app/services/auth_service.py` 的密码比对逻辑
 **为什么改**: 前端传的密码是明文，数据库存的也是明文，但比对时多了 trim()
 **Bug 记录**: 前端 input 会带尾随空格，后端没处理 → 登录失败
 **怎么修的**: 后端对 password 做 strip() 再比对

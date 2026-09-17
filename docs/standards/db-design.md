@@ -176,7 +176,7 @@ mysqldump -u root student_db > db/backup_$(date +%Y%m%d).sql
 
 ### 备份文件位置
 
-- 存放在 `db/` 目录下
+- 存放在 `student-db/` 目录下
 - 命名格式：`backup_YYYYMMDD.sql`
 - 重要操作前加备注：`backup_YYYYMMDD_before_XXXXX.sql`
 

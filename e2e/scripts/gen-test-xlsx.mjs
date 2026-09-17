@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { fileURLToPath } from 'node:url';
 const wb = XLSX.utils.book_new();
 const data = [
   ['学号', '科目', '类型', '分数'],
@@ -9,5 +10,5 @@ const data = [
 ];
 const ws = XLSX.utils.aoa_to_sheet(data);
 XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
-XLSX.writeFile(wb, '/home/jimmy/repo/mfs/e2e/tests/helpers/test-import.xlsx');
+XLSX.writeFile(wb, fileURLToPath(new URL('../tests/helpers/test-import.xlsx', import.meta.url)));
 console.log('OK');

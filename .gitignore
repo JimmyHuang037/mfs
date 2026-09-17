@@ -25,3 +25,6 @@ tmp/
 # OS
 .DS_Store
 Thumbs.db
+# Local verification artifacts
+.artifacts/
+e2e/test-results/output/

@@ -10,7 +10,7 @@
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-BACKUP_DIR="$PROJECT_DIR/db/backups"
+BACKUP_DIR="$PROJECT_DIR/student-db/backups"
 REMOTE_HOST="ubsrv"
 
 declare -A CONTAINERS=(

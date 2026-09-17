@@ -1,11 +1,11 @@
 # Angular 前端编码规范
 
-本文件定义 `web/` 目录下的编码标准，所有新增和修改的代码必须遵循这些规范。
+本文件定义 `student-web/` 目录下的编码标准，所有新增和修改的代码必须遵循这些规范。
 
 ## 项目结构
 
 ```
-web/src/app/
+student-web/src/app/
 ├── auth/                   # 认证模块
 │   ├── auth.service.ts     # 认证业务逻辑
 │   └── login.component.ts  # 登录页面组件
@@ -245,3 +245,5 @@ console.error(`[ApiService] ${method} ${url} - FAILED: ${error.message}`);
 | 日期 | 改了什么 | 为什么 |
 |------|---------|--------|
 | 2026-07-05 | 初始版本 | — |
+
+| 2026-09-16 | 请求字段在 ApiService 显式转换为 API snake_case，响应拦截器只处理响应 | 修复管理员新增学生 400 |

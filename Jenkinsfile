@@ -51,7 +51,7 @@ pipeline {
             steps {
                 sshagent(credentials: ['jimmyuser2-ssh']) {
                     sh """
-                        FILES=\$(ls db/migrations/*.sql 2>/dev/null | sort)
+                        FILES=\$(ls student-db/migrations/*.sql 2>/dev/null | sort)
                         if [ -n "\$FILES" ]; then
                             echo "[MIGRATE] Executing migration files..."
                             for f in \$FILES; do

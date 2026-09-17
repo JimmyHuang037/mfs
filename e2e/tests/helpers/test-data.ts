@@ -24,3 +24,6 @@ export const EXAM_TYPES = [
 ];
 
 export const EXPECTED_SCORES_MIN = 1;
+
+export const TEST_ADMIN = { username: 'admin', password: 'admin' };
+export const NEW_STUDENT = { id: 'E2E', name: '环境验收学生', password: 'test123456' };

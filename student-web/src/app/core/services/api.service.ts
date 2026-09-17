@@ -39,9 +39,11 @@ export class ApiService {
     return this.http.get<any>(`${this.apiUrl}/api/students/${studentId}`);
   }
 
-  createStudent(data: any): Observable<any> {
-    console.log(`[ApiService] POST /api/students - studentId=${data.student_id}`);
-    return this.http.post(`${this.apiUrl}/api/students`, data);
+  createStudent(data: { studentId: string; name: string; password: string; classId: number | null }): Observable<{ id: number; message: string }> {
+    console.log(`[ApiService] POST /api/students - studentId=${data.studentId}`);
+    return this.http.post<{ id: number; message: string }>(`${this.apiUrl}/api/students`, {
+      student_id: data.studentId, name: data.name, password: data.password, class_id: data.classId,
+    });
   }
 
   updateStudent(studentId: string, data: any): Observable<any> {

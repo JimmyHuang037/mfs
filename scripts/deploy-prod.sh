@@ -46,7 +46,7 @@ else
 fi
 
 # --- DB Migration ---
-MIGRATION_FILES=$(ls db/migrations/*.sql 2>/dev/null | sort || true)
+MIGRATION_FILES=$(ls student-db/migrations/*.sql 2>/dev/null | sort || true)
 if [ -n "$MIGRATION_FILES" ]; then
     log "Running database migrations..."
     for f in $MIGRATION_FILES; do
