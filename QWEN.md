@@ -41,8 +41,9 @@ mfs/
 ## Git
 
 - Default branch: `main`
-- SSH remote: `git@github.com:JimmyHuang037/mfs.git`
-- GitHub: https://github.com/JimmyHuang037/mfs
+- Primary remote (`origin`, SSH): `git@gitee.com:ljcc21/student-management.git`
+- Gitee: https://gitee.com/ljcc21/student-management
+- Backup remote (`github`): https://github.com/JimmyHuang037/mfs
 
 ## Conventions
 

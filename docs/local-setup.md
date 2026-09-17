@@ -8,8 +8,8 @@
 - `student-db`：MySQL schema、完整种子数据和数据库工具。
 - `e2e`：Playwright 浏览器测试。
 
-GitHub remote 名为 `github`；Gitee 主仓库地址尚待核实。未提交或推送本次改动。
-`push.default=nothing`，避免将备份仓库误用为默认推送目标。
+Gitee 主仓库 remote 为 `origin`：`git@gitee.com:ljcc21/student-management.git`。
+GitHub remote `github` 保留为备份。`remote.pushDefault=origin`、`push.default=simple`；普通 `git push` 推送到 Gitee，GitHub 备份需要显式执行 `git push github main`。
 
 ## WSL2 开发
 
