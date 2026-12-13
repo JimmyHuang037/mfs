@@ -11,18 +11,25 @@ SCORE_SEGMENTS_SCI = [(0, 39), (40, 59), (60, 69), (70, 79), (80, 89), (90, 100)
 
 
 def resolve_exam_date(exam_type, exam_date=None):
-    """If exam_date is not provided, look up the actual date from DB for this exam type."""
+    """If exam_date is not provided, look up the actual date from DB for this exam type.
+
+    取该考试类型下「成绩条数最多」的日期作为实际考试日期（同分时取最新），
+    而不是 MAX(exam_date)：导入会把新成绩写成 CURDATE()，若用 MAX，零散的今日导入
+    数据会劫持整个考试类型的日期，导致只有部分班级有分、其余班级统计为 0。"""
     if exam_date:
         return exam_date
     with get_db_connection() as conn, conn.cursor(dictionary=True) as cursor:
         cursor.execute(
-            "SELECT MAX(exam_date) AS d FROM scores WHERE type = %s",
+            """SELECT exam_date AS d, COUNT(*) AS cnt FROM scores
+               WHERE type = %s AND exam_date IS NOT NULL
+               GROUP BY exam_date ORDER BY cnt DESC, exam_date DESC LIMIT 1""",
             (exam_type,)
         )
         row = cursor.fetchone()
         if row and row['d']:
             resolved = str(row['d'])
-            current_app.logger.info(f"[SERVICE] resolve_exam_date: type={exam_type} -> {resolved}")
+            current_app.logger.info(
+                f"[SERVICE] resolve_exam_date: type={exam_type} -> {resolved} (most rows, cnt={row['cnt']})")
             return resolved
     return None
 
